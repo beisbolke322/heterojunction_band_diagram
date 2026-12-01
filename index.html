@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heterojunction Band Alignment</title>
+    <script>
+    // Load the materials from materials.json
+    fetch('/mat_database/materials.json')
+        .then(response => response.json())
+        .then(data => {
+            let materials = data;
+            let select = document.querySelector('#material');
+            for (let i = 0; i < materials.length; i++) {
+                let option = document.createElement('option');
+                option.value = materials[i].name;
+                option.text = materials[i].name;
+                select.appendChild(option);
+            }
+
+            // Create a function to generate a link with the selected material and JSON path
+            function generateLink(material, jsonPath) {
+                const encodedMaterial = encodeURIComponent(material);
+                const encodedJsonPath = encodeURIComponent(jsonPath);
+                const link = document.createElement('a');
+                link.href = `band_alignment.py?material=${encodedMaterial}&json_path=${encodedJsonPath}`;
+                link.appendChild(document.createTextNode(material));
+                return link;
+            }
+
+            // Add a click event listener to the dropdown list to generate a link and click it
+            select.addEventListener('change', function() {
+                const link = generateLink(this.value, 'mat_database/materials.json');
+                this.closest('form').appendChild(link);
+                link.click();
+            });
+        })
+    </script>
+</head>
+<body>
+    <h1>Heterojunction Band Alignment</h1>
+    <form action="band_alignment.py" method="get">
+        <label for="material">Select the desired material:</label><br>
+        <select id="material" name="material">
+            <!-- Load the materials from materials.json -->
+        </select><br><br>
+        <input type="submit" value="Submit">
+    </form>
+</body>
+</html>
